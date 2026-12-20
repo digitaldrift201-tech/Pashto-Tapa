@@ -37,9 +37,27 @@ python3 tapa.py --theme love
 }
 ```
 
+## About tapa
+
+A **tapa** (also called *landai* or *misrai*) is the best-known form of
+Pashto folk poetry. Each tapa has two lines: the first of 9 syllables,
+the second of 13. The poet is unknown — tapas belong to the people, and
+very often a woman addresses a man in them.
+
+Tapas picture every side of Pashtun life: love and separation, homeland
+and bravery, the village spring (*gudar*) at late afternoon, poverty and
+travel. The most famous example is Malalai's tapa from the Battle of
+Maiwand (1880).
+
+Most tapas in this dataset were collected from the book
+«لنډۍ، مصرۍ، ټپۍ» (*Landai, Misrai, Tapai*) by Raz Mohammad Noorzai
+Paktiawal (2016), with the source recorded on each entry. English
+translations are being added gradually; entries without one have an
+empty `translation` field, and translation contributions are welcome.
+
 ## Roadmap
 
-- Grow the dataset to 500+ tapas with translations
+- Grow the dataset to 1,000+ tapas and translate them all
 - Add transliteration for learners
 - A simple web page to browse and search tapas
 - Audio recordings of native speakers
