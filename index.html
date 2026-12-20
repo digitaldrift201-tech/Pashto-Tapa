@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>د پښتو ټپې پاڼه — Pashto Tapa</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
+    background: linear-gradient(160deg, #1a2e1f 0%, #24382a 55%, #2e4634 100%);
+    color: #f3ead8; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 2rem 1rem;
+  }
+  h1 { font-size: 1.8rem; margin-bottom: .3rem; }
+  .sub { color: #cbbf9f; margin-bottom: 1.6rem; font-size: .95rem; }
+  .chips { display: flex; gap: .5rem; margin-bottom: 1.4rem; flex-wrap: wrap; justify-content: center; }
+  .chip {
+    border: 1px solid #cbbf9f; background: transparent; color: #f3ead8;
+    padding: .35rem 1.1rem; border-radius: 999px; cursor: pointer; font-size: 1rem;
+    font-family: inherit;
+  }
+  .chip.active { background: #c9a227; border-color: #c9a227; color: #1a2e1f; font-weight: bold; }
+  .card {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(203,191,159,.35);
+    border-radius: 18px; padding: 2.2rem 1.6rem; max-width: 640px; width: 100%;
+    text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.35);
+  }
+  .tapa { font-size: clamp(1.5rem, 5.5vw, 2.2rem); line-height: 2.1; font-weight: bold; }
+  .translation {
+    direction: ltr; color: #d8cdb0; margin-top: 1.2rem; font-size: 1.05rem;
+    line-height: 1.6; display: none;
+  }
+  .translation.show { display: block; }
+  .source { color: #a99a76; margin-top: 1rem; font-size: .85rem; direction: ltr; }
+  .buttons { display: flex; gap: .6rem; margin-top: 1.8rem; flex-wrap: wrap; justify-content: center; }
+  button.action {
+    background: #c9a227; color: #1a2e1f; border: none; cursor: pointer;
+    padding: .65rem 1.5rem; border-radius: 999px; font-size: 1.05rem;
+    font-family: inherit; font-weight: bold;
+  }
+  button.action.secondary { background: transparent; color: #f3ead8; border: 1px solid #cbbf9f; }
+  button.action:active { transform: scale(.97); }
+  footer { margin-top: 2rem; color: #a99a76; font-size: .85rem; text-align: center; }
+  footer a { color: #c9a227; }
+</style>
+</head>
+<body>
+  <h1>د پښتو ټپې پاڼه</h1>
+  <p class="sub">Pashto Tapa — دودیزې ولسي ټپې له انګلیسي ژباړې سره</p>
+
+  <div class="chips">
+    <button class="chip active" data-theme="all">ټولې</button>
+    <button class="chip" data-theme="homeland">وطن</button>
+    <button class="chip" data-theme="love">مینه</button>
+  </div>
+
+  <div class="card">
+    <p class="tapa" id="tapa"></p>
+    <p class="translation" id="translation"></p>
+    <p class="source" id="source"></p>
+    <div class="buttons">
+      <button class="action" id="next">بله ټپه</button>
+      <button class="action secondary" id="toggle">انګلیسي ژباړه</button>
+      <button class="action secondary" id="copy">کاپي کړه</button>
+    </div>
+  </div>
+
+  <footer>
+    <a href="https://github.com/digitaldrift201-tech/Pashto-Tapa">Pashto-Tapa په GitHub کې</a>
+    · ډیټا: CC BY 4.0
+  </footer>
+
+<script>
+// Fallback copy of data/tapas.json so the page also works opened as a file.
+const FALLBACK = [
+  {"id":1,"pashto":"که په میوند کې شهید نه شوې / خدایږو لالیه بې ننګۍ ته دې ساتینه","translation":"If you are not martyred at Maiwand, by God, beloved, you will live in shame.","theme":"homeland","source":"Traditional folk tapa, attributed to Malalai of Maiwand (1880)"},
+  {"id":2,"pashto":"سپوږمۍ رڼا کوه راخېژه / یار مې د ګلو لو کوي ګوتې ریبینه","translation":"Moon, shine bright and rise; my beloved is harvesting flowers, and her fingers tremble.","theme":"love","source":"Traditional folk tapa (anonymous)"},
+  {"id":3,"pashto":"دین د پښتنو نغښتی د ملالۍ په ټپه کې / دا د ټپو ژبه به له خدای سره آشنا کړم","translation":"The faith of the Pashtuns is wrapped in Malalai's tapa; this language of tapas will bring me close to God.","theme":"homeland","source":"Traditional folk tapa (anonymous)"},
+  {"id":4,"pashto":"په مخ دې خال د زړه په سر دی / چې درته ګورم زړه مې وینې تویوینه","translation":"The mole on your face sits upon my heart; when I look at you, my heart pours out blood.","theme":"love","source":"Traditional folk tapa (anonymous)"},
+  {"id":5,"pashto":"راشه چې دواړه سره یو شو / لکه په غره چې سپینه واوره اوبه شینه","translation":"Come, let us become one, like white snow melting on the mountain.","theme":"love","source":"Traditional folk tapa (anonymous)"}
+];
+
+let tapas = FALLBACK, theme = "all", current = null;
+
+const $ = id => document.getElementById(id);
+
+function pool() {
+  return theme === "all" ? tapas : tapas.filter(t => t.theme === theme);
+}
+
+function show(t) {
+  current = t;
+  $("tapa").innerHTML = t.pashto.replace(" / ", "<br>");
+  $("translation").textContent = t.translation;
+  $("source").textContent = t.source;
+}
+
+function randomTapa() {
+  const p = pool();
+  let t = p[Math.floor(Math.random() * p.length)];
+  if (p.length > 1) while (t === current) t = p[Math.floor(Math.random() * p.length)];
+  show(t);
+}
+
+$("next").addEventListener("click", randomTapa);
+$("toggle").addEventListener("click", () => $("translation").classList.toggle("show"));
+$("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(current.pashto);
+    $("copy").textContent = "کاپي شوه ✓";
+    setTimeout(() => $("copy").textContent = "کاپي کړه", 1500);
+  } catch (e) { /* clipboard unavailable */ }
+});
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    theme = chip.dataset.theme;
+    randomTapa();
+  });
+});
+
+// Prefer the live dataset from the repo when served over HTTP(S).
+fetch("data/tapas.json")
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(data => { if (Array.isArray(data) && data.length) tapas = data; })
+  .catch(() => {})
+  .finally(randomTapa);
+</script>
+</body>
+</html>
