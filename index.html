@@ -11,10 +11,11 @@
     min-height: 100vh; color: #fff; padding: 2rem 1rem 3rem;
     display: flex; flex-direction: column; align-items: center;
     background:
-      radial-gradient(600px 400px at 15% 10%, rgba(46,160,90,.55), transparent 60%),
-      radial-gradient(700px 500px at 85% 20%, rgba(201,162,39,.45), transparent 60%),
-      radial-gradient(800px 600px at 50% 95%, rgba(30,90,160,.5), transparent 60%),
-      linear-gradient(160deg, #0c1f14, #12291b 55%, #0a1a26);
+      radial-gradient(650px 450px at 10% 5%, rgba(0,200,130,.65), transparent 60%),
+      radial-gradient(700px 500px at 90% 15%, rgba(255,170,0,.55), transparent 60%),
+      radial-gradient(750px 550px at 85% 90%, rgba(255,70,120,.45), transparent 60%),
+      radial-gradient(800px 600px at 10% 95%, rgba(0,140,255,.55), transparent 60%),
+      linear-gradient(160deg, #06281c, #0b3524 45%, #0a1f3a);
     background-attachment: fixed;
   }
   h1 { font-size: 2rem; font-weight: 800; letter-spacing: -.5px; text-shadow: 0 2px 20px rgba(0,0,0,.35); }
@@ -147,7 +148,7 @@ document.querySelectorAll(".chip").forEach(chip => {
     randomTapa();
   });
 });
-fetch("data/tapas.json")
+fetch("data/tapas.json?v=" + Date.now())
   .then(r => r.json())
   .then(data => { tapas = data; randomTapa(); })
   .catch(() => { $("tapa").textContent = "ډیټا بار نه شوه"; });
